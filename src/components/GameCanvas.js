@@ -19,7 +19,7 @@ export default function GameCanvas() {
     useEffect(() => {
         const canvas = canvasRef.current;
         const ctx = canvas.getContext('2d');
-        
+
         // Ekran boyutunu ayarlama
         const resize = () => {
             canvas.width = window.innerWidth;
@@ -27,12 +27,12 @@ export default function GameCanvas() {
             draw();
         };
         window.addEventListener('resize', resize);
-        resize();
-
+        // Next.js'in ekranı tam çizdiğinden emin olmak için 50 milisaniye bekliyoruz
+        setTimeout(resize, 50);
         // Ekrana her şeyi çizen ana fonksiyonumuz
         function draw() {
             // Arka planı temizle
-            ctx.fillStyle = '#1e293b'; 
+            ctx.fillStyle = '#1e293b';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
             const state = gameState.current;
@@ -46,7 +46,7 @@ export default function GameCanvas() {
             if (state.path.length > 0) {
                 ctx.beginPath();
                 ctx.moveTo(state.points[state.path[0]].x, state.points[state.path[0]].y);
-                
+
                 // Ziyaret edilen noktalar arası sabit mavi çizgiler
                 for (let i = 1; i < state.path.length; i++) {
                     ctx.lineTo(state.points[state.path[i]].x, state.points[state.path[i]].y);
@@ -72,7 +72,7 @@ export default function GameCanvas() {
                 ctx.arc(p.x, p.y, 12, 0, Math.PI * 2); // Noktaları parmakla basması kolay olsun diye biraz büyüttük
                 ctx.fillStyle = isVisited ? '#38bdf8' : '#e2e8f0'; // Ziyaret edilenler maviye döner
                 ctx.fill();
-                
+
                 // Noktaların etrafına arka plan renginde ince bir halka ekleyip derinlik katalım
                 ctx.lineWidth = 4;
                 ctx.strokeStyle = '#1e293b';
@@ -81,7 +81,7 @@ export default function GameCanvas() {
         }
 
         // İki nokta (koordinat) arası mesafeyi ölçen matematik formülü
-        const getDistance = (x1, y1, x2, y2) => Math.sqrt((x2-x1)**2 + (y2-y1)**2);
+        const getDistance = (x1, y1, x2, y2) => Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2);
 
         // Farenin veya parmağın ekrandaki yerini tespit eden yardımcı fonksiyon
         const getPointerPos = (e) => {
@@ -96,10 +96,10 @@ export default function GameCanvas() {
             e.preventDefault();
             const pos = getPointerPos(e);
             const state = gameState.current;
-            
+
             // Eğer dokunulan yer bir noktanın 30 piksel yakınındaysa çizime başla
             const clickedPointIdx = state.points.findIndex(p => getDistance(p.x, p.y, pos.x, pos.y) < 30);
-            
+
             if (clickedPointIdx !== -1) {
                 state.isDrawing = true;
                 state.path = [clickedPointIdx]; // Yeni bir rota başlat
@@ -121,7 +121,7 @@ export default function GameCanvas() {
 
             // Eğer sürüklerken parmak yeni bir noktaya değdiyse, rotaya ekle
             const hoveredPointIdx = state.points.findIndex(p => getDistance(p.x, p.y, pos.x, pos.y) < 30);
-            
+
             // Eğer nokta bulunduysa VE daha önce ziyaret edilmediyse listeye ekle
             if (hoveredPointIdx !== -1 && !state.path.includes(hoveredPointIdx)) {
                 state.path.push(hoveredPointIdx);
